@@ -1,7 +1,8 @@
 # workbench.yml — workbench-distro
 version: 2
 branch: main
-core_api: ">=1.14 <2.0"  # 1.14 puts Homebrew on PATH before any tier (D134); 1.11 added WORKBENCH_DISTRO_ID (D126)
+# 1.14 puts Homebrew on PATH before any tier (D134); 1.11 added WORKBENCH_DISTRO_ID (D126)
+core_api: ">=1.14 <2.0"
 
 sync:
   enabled: true

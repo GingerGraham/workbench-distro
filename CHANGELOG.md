@@ -4,6 +4,14 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`wb add distro` and `wb update distro` no longer hold the module with
+  "unrecognised clause".** The manifest had a comment after `core_api` on the
+  same line. `workbench-core` read the comment as part of the version range,
+  so the range never matched and the module stayed held, at any core version.
+  The comment is now on its own line.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added
