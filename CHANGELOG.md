@@ -4,6 +4,17 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`wb tools install brew-auto-updates` and `brew-auto-updates`.** Runs
+  `brew update` and `brew upgrade` once a day as your user: a systemd user
+  timer on Linux, a launchd agent on macOS. `BREW_AUTO_UPDATES_SCOPE`
+  (`all`, `update-only`), `BREW_AUTO_UPDATES_GREEDY` and
+  `BREW_AUTO_UPDATES_CLEANUP` set what it does, and a rerun keeps what was
+  recorded. `brew-auto-updates status` shows the settings and the next and last
+  run; `brew-auto-updates off` removes only what workbench wrote. On Linux it
+  runs while you're logged in; `loginctl enable-linger` is left to you.
+
 ## [0.3.1] - 2026-11-29
 
 ### Fixed

@@ -37,6 +37,8 @@ reason, by `get-distro-functions` and `wb functions`.
 | `wb tools install dnf-tuning` | Fedora, RHEL family, DNF 5 | Writes `/etc/dnf/libdnf5.conf.d/50-workbench.conf`. |
 | `wb tools install auto-updates` | Fedora, RHEL family, Debian, Ubuntu, Pop!_OS, SUSE family, with systemd | Turns on the distribution's own unattended updates: security only or all, with an optional reboot. |
 | `wb tools install brew` | macOS; Linux x86_64 and aarch64 | Installs Homebrew (see [Homebrew](#homebrew)). With brew already there, runs `brew update`. |
+| `wb tools install brew-auto-updates` | macOS; Linux with a systemd user session | Runs `brew update` and `brew upgrade` once a day, as you. A systemd user timer on Linux, a launchd agent on macOS. |
+| `brew-auto-updates [status\|off]` | the same hosts | Shows whether it is on, with what settings, and when it runs next. `off` undoes what workbench set up. Exit 0 on, 1 off, 2 not available here. |
 | `distro-auto-updates [status\|off]` | Fedora, RHEL family, Debian, Ubuntu, Pop!_OS, SUSE family | Shows what runs unattended updates, with what settings, and when. `off` undoes what workbench did. Exit 0 on, 1 off, 2 unsupported or unknown. |
 
 The routine `*-update` commands run without asking, as the dotfiles aliases
@@ -53,7 +55,6 @@ terminal and a typed word before the step that can't be undone.
   in containers; both are refused on rpm-ostree, with the `rpm-ostree` command
   to use.
 - Edit your `/etc/dnf/dnf.conf`.
-- Schedule Homebrew upgrades. `distro-update` and `brew-update` run when you run them.
 - Read a Brewfile, or uninstall Homebrew (see [Homebrew](#homebrew)).
 - Update macOS itself. `distro-update` prints where that happens.
 
@@ -401,6 +402,59 @@ failure warns and the exit status stays 0, as Flatpak's does, because the system
 packages did update. `--no-brew` skips it. On macOS Homebrew is the whole job,
 so a failure is the exit status, and `distro-update` says where macOS itself
 updates (System Settings > General > Software Update, or `softwareupdate --list`).
+
+### Scheduled updates (`wb tools install brew-auto-updates`)
+
+Runs `brew update` and then `brew upgrade` once a day, as your user, with no
+root. It doesn't use cron: each platform gets its own scheduler, set up the way
+workbench-core sets up its own sync timer.
+
+| Host | What it writes | Schedule |
+|---|---|---|
+| Linux | `~/.config/systemd/user/workbench-brew-update.service` and `.timer` | `OnCalendar=daily`, up to an hour's random delay, `Persistent=true` |
+| macOS | `~/Library/LaunchAgents/com.workbench.brew-update.plist` | Daily at 04:MM, where MM is fixed from this machine's name and recorded |
+
+The files carry a marker line saying workbench wrote them. A file of the same
+name that workbench didn't write is never changed: the installer stops and says
+so. Homebrew has to be installed first (`wb tools install brew`), and the
+command refuses to run as root, as Homebrew does.
+
+| Variable | Values | Default |
+|---|---|---|
+| `BREW_AUTO_UPDATES_SCOPE` | `all` (update, then upgrade), `update-only` | `all` on first install, afterwards what was recorded |
+| `BREW_AUTO_UPDATES_GREEDY` | `true` also upgrades casks that update themselves, `false` | `false` |
+| `BREW_AUTO_UPDATES_CLEANUP` | `true` finishes with `brew cleanup`, `false` | `false` |
+
+A rerun keeps the recorded values unless you set a variable. `update-only` with
+`GREEDY=true` is refused, because nothing would be upgraded.
+
+```sh
+wb tools install brew-auto-updates                              # daily update and upgrade
+BREW_AUTO_UPDATES_CLEANUP=true wb tools upgrade brew-auto-updates
+brew-auto-updates                                               # same as: brew-auto-updates status
+brew-auto-updates off
+```
+
+- **Logged out (Linux).** A systemd user timer runs while you're logged in. A
+  run missed while you were logged out happens at your next login. To run when
+  logged out too, run `loginctl enable-linger $USER` yourself: it is a
+  system-wide setting, so workbench doesn't change it.
+- **Casks that need a password.** The scheduled run never gains privileges (the
+  unit has `NoNewPrivileges=yes`), so a cask whose upgrade needs an
+  administrator password fails and is reported in the journal
+  (`journalctl --user -u workbench-brew-update.service`) or, on macOS, in
+  `~/Library/Logs/workbench-brew-update.log`. `brew-update` upgrades it when you
+  run it.
+- **Changing the time.** On Linux, `systemctl --user edit workbench-brew-update.timer`
+  with an `OnCalendar=` line (an empty `OnCalendar=` first clears the daily
+  one). That drop-in survives a rerun of the installer. On macOS the time isn't
+  a setting: editing the plist works until the next
+  `wb tools install brew-auto-updates` or `wb tools upgrade brew-auto-updates`,
+  which writes the file again from what it recorded.
+- **With `distro-update`.** Both can run. `distro-update` updates your system
+  packages, Flatpak and Homebrew when you run it; the timer only does Homebrew.
+- `brew-auto-updates off` disables the timer or unloads the agent and removes
+  the files workbench wrote. Homebrew and what it installed are not touched.
 
 ### What is downloaded and run
 
