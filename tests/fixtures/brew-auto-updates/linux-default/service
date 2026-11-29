@@ -1,0 +1,15 @@
+# Written by workbench-distro (wb tools install brew-auto-updates).
+# workbench-brew-auto-updates: scope=all greedy=false cleanup=false
+[Unit]
+Description=Homebrew update and upgrade (workbench-distro)
+
+[Service]
+Type=oneshot
+Environment=PATH=@BREWDIR@:/usr/local/bin:/usr/bin:/bin
+Environment=HOMEBREW_NO_AUTO_UPDATE=1
+Environment=HOMEBREW_NO_ENV_HINTS=1
+# The unattended path never gains privileges: a cask that needs a password fails here, and shows up in the journal.
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+ExecStart=@BREW@ update
+ExecStart=@BREW@ upgrade

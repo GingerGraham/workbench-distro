@@ -16,6 +16,8 @@ register:
       tier: tools
     - src: shell/brew.sh
       tier: tools
+    - src: shell/brew-auto-updates.sh
+      tier: tools
     # After distro.sh: uses _distro_supported and _distro_elev from it.
     - src: shell/distro-auto-updates.sh
       tier: tools
@@ -40,6 +42,7 @@ register:
     - src: shell/installers.sh
     - src: shell/installers-auto-updates.sh
     - src: shell/installers-brew.sh
+    - src: shell/installers-brew-auto-updates.sh
   getters:
     - name: distro
       function: get-distro-functions

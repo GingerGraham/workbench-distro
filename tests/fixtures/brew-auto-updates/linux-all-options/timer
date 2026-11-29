@@ -1,0 +1,12 @@
+# Written by workbench-distro (wb tools install brew-auto-updates).
+[Unit]
+Description=Homebrew update timer (workbench-distro)
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+Unit=workbench-brew-update.service
+
+[Install]
+WantedBy=timers.target
