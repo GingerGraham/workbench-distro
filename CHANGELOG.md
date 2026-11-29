@@ -4,6 +4,8 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-29
+
 ### Fixed
 
 - **`wb add distro` and `wb update distro` no longer hold the module with
