@@ -15,6 +15,8 @@ All notable changes to `workbench-distro` are documented here.
   run; `brew-auto-updates off` removes only what workbench wrote. On Linux it
   runs while you're logged in; `loginctl enable-linger` is left to you.
 
+## [0.3.1] - 2026-11-29
+
 ### Fixed
 
 - **`wb add distro` and `wb update distro` no longer hold the module with
