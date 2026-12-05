@@ -13,4 +13,4 @@ jobs:
     # core's latest release (see ci.yml).
     permissions:
       contents: read
-    uses: GingerGraham/workbench-core/.github/workflows/module-pr-check.yml@v2.34.0
+    uses: GingerGraham/workbench-core/.github/workflows/module-pr-check.yml@v2.37.2
