@@ -4,6 +4,12 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+
+### Changed
+
+- Updating documentation
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
