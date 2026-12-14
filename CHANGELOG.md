@@ -4,6 +4,26 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`distro-update` updates Gear Lever AppImages.** After Flatpak, it runs
+  `gearlever-update` from workbench-desktop, which updates every AppImage
+  Gear Lever manages, including ones you integrated yourself. Nothing is
+  printed when workbench-desktop or Gear Lever isn't installed, and a failure
+  warns without changing the exit status. `--no-appimages` skips it.
+
+### Changed
+
+- **On Omarchy, `pacman-update`, `yay-update`, `paru-update` and so
+  `distro-update` run `omarchy-update -y`.** They ran Omarchy's updater
+  without `-y`, so it stopped to ask for confirmation. `--ask` still leaves
+  the `-y` off.
+
+### Fixed
+
+- **`distro-upgrade` on Omarchy says it is a rolling release.** With the ID
+  `omarchy` it refused with "release upgrades aren't supported".
+
 ## [0.4.1] - 2026-12-08
 
 ### Changed

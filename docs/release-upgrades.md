@@ -28,7 +28,7 @@ Every release-upgrade command follows the same shape:
 | Ubuntu | `ubuntu-release-upgrade` |
 | Pop!_OS | `pop-release-upgrade` |
 | openSUSE Leap | `opensuse-release-upgrade` |
-| Arch, Manjaro, EndeavourOS, Garuda, Tumbleweed, Slowroll | Nothing. They are rolling releases with no next release. It says so and points to `distro-update`. |
+| Arch, Manjaro, EndeavourOS, Garuda, Omarchy, Tumbleweed, Slowroll | Nothing. They are rolling releases with no next release. It says so and points to `distro-update`. |
 | RHEL, CentOS Stream, Rocky, AlmaLinux, SLES | Nothing. It refuses, and tells you to follow the vendor's in-place upgrade documentation. |
 | Anything else | It refuses. |
 

@@ -89,14 +89,15 @@ _wb_alias_availability --needs "a supported Linux distribution, or macOS" \
 # ── Commands ──────────────────────────────────────────────────────────────────
 
 distro-update() {
-    local skip_flatpak="false" skip_brew="false" arg updater=""
+    local skip_flatpak="false" skip_appimages="false" skip_brew="false" arg updater=""
     for arg in "$@"; do
         case "${arg}" in
-            --no-flatpak) skip_flatpak="true" ;;
-            --no-brew)    skip_brew="true" ;;
+            --no-flatpak)   skip_flatpak="true" ;;
+            --no-appimages) skip_appimages="true" ;;
+            --no-brew)      skip_brew="true" ;;
             -h|--help)
-                printf '%s\n' "Usage: distro-update [--no-flatpak] [--no-brew]" \
-                    "Linux: updates this system's packages with its own package manager, then Flatpak apps, then Homebrew if it's installed." \
+                printf '%s\n' "Usage: distro-update [--no-flatpak] [--no-appimages] [--no-brew]" \
+                    "Linux: updates this system's packages with its own package manager, then Flatpak apps, then Gear Lever AppImages, then Homebrew if it's installed." \
                     "macOS: updates Homebrew and its packages."
                 return 0
                 ;;
@@ -125,6 +126,13 @@ distro-update() {
     if [[ "${skip_flatpak}" != "true" ]] && command -v flatpak >/dev/null 2>&1; then
         log_info "distro-update: updating Flatpak apps"
         flatpak update -y --noninteractive || log_warn "distro-update: flatpak update failed (packages were updated)"
+    fi
+
+    # gearlever-update comes from workbench-desktop. Without that module there
+    # is nothing here to ask about AppImages. --if-installed keeps it quiet on
+    # a machine that has the module but no Gear Lever.
+    if [[ "${skip_appimages}" != "true" ]] && command -v gearlever-update >/dev/null 2>&1; then
+        gearlever-update --if-installed || log_warn "distro-update: gearlever-update reported a problem (packages were updated)"
     fi
 
     if [[ "${skip_brew}" != "true" ]] && command -v brew >/dev/null 2>&1; then
@@ -164,7 +172,7 @@ distro-upgrade() {
         ubuntu)        target_fn="ubuntu-release-upgrade" ;;
         pop)           target_fn="pop-release-upgrade" ;;
         opensuse-leap) target_fn="opensuse-release-upgrade" ;;
-        arch|manjaro|endeavouros|garuda|opensuse-tumbleweed|opensuse-slowroll)
+        arch|manjaro|endeavouros|garuda|omarchy|opensuse-tumbleweed|opensuse-slowroll)
             log_info "distro-upgrade: ${WORKBENCH_DISTRO_ID} is a rolling release, so there's no release to upgrade to. 'distro-update' keeps it current."
             return 0
             ;;

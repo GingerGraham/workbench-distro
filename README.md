@@ -1,10 +1,10 @@
 # workbench-distro
 
-One set of commands to keep a machine current, whichever Linux distribution or Mac it is. It updates the system, Flatpak and Homebrew together, moves you to the next release of Fedora, Debian, Ubuntu, Pop!_OS or openSUSE Leap, turns on your distribution's unattended updates, and installs Homebrew.
+One set of commands to keep a machine current, whichever Linux distribution or Mac it is. It updates the system, Flatpak, Gear Lever AppImages and Homebrew together, moves you to the next release of Fedora, Debian, Ubuntu, Pop!_OS or openSUSE Leap, turns on your distribution's unattended updates, and installs Homebrew.
 
 ## Why use it
 
-- You run more than one distribution and do not want to remember `dnf`, `apt-get`, `pacman` and `zypper`. `distro-update` runs the right one, then Flatpak and Homebrew.
+- You run more than one distribution and do not want to remember `dnf`, `apt-get`, `pacman` and `zypper`. `distro-update` runs the right one, then Flatpak, Gear Lever AppImages and Homebrew.
 - You want to know whether to reboot after an update. `distro-reboot-required` answers the same way on every family.
 - You want a release upgrade to be careful. Each command brings the old release up to date first, shows what it will change, backs up what it rewrites and asks you to type a word before the step that cannot be undone.
 - You want a server or a laptop to keep itself patched, with security fixes only if you prefer, without reading four different distributions' documentation.
@@ -23,7 +23,7 @@ New to workbench? Start with [Getting started](https://github.com/GingerGraham/w
 ## Quick start
 
 ```sh
-distro-update                  # the system, then Flatpak, then Homebrew
+distro-update                  # the system, Flatpak, Gear Lever AppImages, then Homebrew
 distro-reboot-required         # exit 0 if a reboot is recommended
 distro-info                    # what workbench detected, for a bug report
 wb tools install auto-updates  # the distribution's own unattended security updates
@@ -37,7 +37,7 @@ A command that cannot work on this host is listed by `wb functions` as waiting, 
 
 | Command | Does |
 |---|---|
-| `distro-update [--no-flatpak] [--no-brew]` | This family's updater, then Flatpak, then Homebrew. On macOS, Homebrew. |
+| `distro-update [--no-flatpak] [--no-appimages] [--no-brew]` | This family's updater, then Flatpak, then Gear Lever AppImages, then Homebrew. On macOS, Homebrew. |
 | `distro-reboot-required` | Exit 0 when a reboot is recommended, 1 when not, 2 when it cannot tell. |
 | `distro-info` | Family, ID, version, WSL, container, rpm-ostree and DNF generation. |
 | `dnf-update`, `apt-update`, `pacman-update`, `yay-update`, `paru-update`, `zypper-update` | The updater for each family. All take `--ask` to confirm each step. |
@@ -82,7 +82,7 @@ On Fedora and the rhel family with DNF 5, `wb tools install dnf-tuning` raises t
 
 - [workbench-shell](https://github.com/GingerGraham/workbench-shell): its installers use Homebrew on macOS. See [Tools](https://github.com/GingerGraham/workbench-shell/blob/main/docs/tools.md).
 - [workbench-containers](https://github.com/GingerGraham/workbench-containers): `wb tools install docker` adds Docker's package repository. See [Docker and Podman](https://github.com/GingerGraham/workbench-containers/blob/main/docs/engines.md) for how updates treat it.
-- [workbench-desktop](https://github.com/GingerGraham/workbench-desktop): installs Flatpak, which `distro-update` updates.
+- [workbench-desktop](https://github.com/GingerGraham/workbench-desktop): installs Flatpak and Gear Lever, which `distro-update` updates. `distro-update` runs its `gearlever-update`.
 - [workbench-security](https://github.com/GingerGraham/workbench-security): `yay-update` and `paru-update` update AUR packages you installed. Its installers add AUR packages only when you opt in. See [Password managers](https://github.com/GingerGraham/workbench-security/blob/main/docs/password-managers.md#aur-packages-on-arch).
 
 ## Requirements
