@@ -4,6 +4,8 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
 ### Added
 
 - **`distro-update` updates Gear Lever AppImages.** After Flatpak, it runs
