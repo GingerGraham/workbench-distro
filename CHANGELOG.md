@@ -15,9 +15,10 @@ All notable changes to `workbench-distro` are documented here.
 ### Changed
 
 - **On Omarchy, `pacman-update`, `yay-update`, `paru-update` and so
-  `distro-update` run `omarchy-update -y`.** They ran Omarchy's updater
+  `distro-update` run `omarchy update -y`.** They ran Omarchy's updater
   without `-y`, so it stopped to ask for confirmation. `--ask` still leaves
-  the `-y` off.
+  the `-y` off. The `omarchy` command is preferred, `omarchy-update` is used
+  when only that is installed, and Arch without either uses `pacman`.
 
 ### Fixed
 

@@ -83,7 +83,7 @@ The arch family.
 
 `yay-update` and `paru-update` do not check `WORKBENCH_ALLOW_AUR`. That setting only governs whether workbench's own installers may add AUR packages. See [Password managers](https://github.com/GingerGraham/workbench-security/blob/main/docs/password-managers.md#aur-packages-on-arch) in workbench-security.
 
-**Omarchy.** A plain `pacman -Syu` can skip the configuration migrations that Omarchy runs. On an Omarchy host, all three commands say they are handing over, and run Omarchy's own updater instead: `omarchy-update -y`, or `omarchy update -y` when only the `omarchy` command is installed. With `--ask` the `-y` is left off, and Omarchy asks for its own confirmation. Omarchy's updater covers its system packages, AUR packages, firmware, and its mise-managed tools, so workbench does not run `mise` separately.
+**Omarchy.** A plain `pacman -Syu` can skip the configuration migrations that Omarchy runs. On an Omarchy host, all three commands say they are handing over, and run Omarchy's own updater instead: `omarchy update -y`. If only the `omarchy-update` command it is built on is installed, they run `omarchy-update -y`. On an Arch system with neither command, they run `pacman`, `yay` or `paru` as usual. With `--ask` the `-y` is left off, and Omarchy asks for its own confirmation. Omarchy's updater covers its system packages, AUR packages, firmware, and its mise-managed tools, so workbench does not run `mise` separately.
 
 `distro-update` then carries on as on any other family: Flatpak, Gear Lever AppImages, Homebrew, and the reboot advice. Omarchy's updater may itself ask to restart services or reboot when it finishes. That is Omarchy's own prompt, and it comes before the Flatpak and Gear Lever steps.
 

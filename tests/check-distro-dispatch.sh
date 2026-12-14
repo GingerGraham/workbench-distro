@@ -163,26 +163,26 @@ case "${SCENARIO}" in
         pacman-update; r1=$?
         yay-update;    r2=$?
         paru-update;   r3=$?
-        check "omarchy: the Omarchy updater ran for each of the three" '[ "$(grep -c "^omarchy-update" "${LOG}")" = "3" ]'
-        check "omarchy: each run answered yes with -y" '[ "$(grep -c "^omarchy-update -y$" "${LOG}")" = "3" ]'
+        check "omarchy: the omarchy CLI ran for each of the three, answering yes with -y" '[ "$(grep -c "^omarchy update -y$" "${LOG}")" = "3" ]'
+        check "omarchy: the CLI is preferred to the omarchy-update binary" '! logged "^omarchy-update"'
         check "omarchy: pacman, yay and paru were not run" '! logged "^pacman" && ! logged "^yay" && ! logged "^paru"'
-        check "omarchy: says it is handing over, with the flag" 'out_has "handing over to .omarchy-update -y."'
+        check "omarchy: says it is handing over, with the flag" 'out_has "handing over to .omarchy update -y."'
         check "omarchy: returns the updater status" '[ ${r1} -eq 0 ] && [ ${r2} -eq 0 ] && [ ${r3} -eq 0 ]'
         ;;
     update-omarchy-ask)
         pacman-update --ask; r1=$?
         yay-update --ask;    r2=$?
         paru-update --ask;   r3=$?
-        check "omarchy --ask: the Omarchy updater ran for each of the three" '[ "$(grep -c "^omarchy-update$" "${LOG}")" = "3" ]'
+        check "omarchy --ask: the omarchy CLI ran for each of the three" '[ "$(grep -c "^omarchy update$" "${LOG}")" = "3" ]'
         check "omarchy --ask: no -y, so Omarchy asks itself" '! logged " -y"'
-        check "omarchy --ask: says it is handing over, without the flag" 'out_has "handing over to .omarchy-update."'
+        check "omarchy --ask: says it is handing over, without the flag" 'out_has "handing over to .omarchy update."'
         ;;
-    update-omarchy-cli)
+    update-omarchy-binary)
         pacman-update; rc=$?
-        check "omarchy with only the omarchy command: omarchy update -y" 'logged "^omarchy update -y$" && [ ${rc} -eq 0 ]'
+        check "omarchy with only the omarchy-update binary: omarchy-update -y" 'logged "^omarchy-update -y$" && ! logged "^omarchy " && [ ${rc} -eq 0 ]'
         : > "${LOG}"
         pacman-update --ask
-        check "omarchy with only the omarchy command, --ask: omarchy update" 'logged "^omarchy update$"'
+        check "omarchy with only the omarchy-update binary, --ask: omarchy-update" 'logged "^omarchy-update$"'
         ;;
     update-omarchy-fails)
         pacman-update; rc=$?
@@ -192,7 +192,7 @@ case "${SCENARIO}" in
         gearlever-update() { echo "gearlever-update $*" >> "${LOG}"; }
         distro-update; rc=$?
         check "omarchy distro-update: succeeds" '[ ${rc} -eq 0 ]'
-        check "omarchy distro-update: omarchy-update -y, then Flatpak, then Gear Lever" 'line_before "^omarchy-update -y$" "^flatpak update" && line_before "^flatpak update" "^gearlever-update"'
+        check "omarchy distro-update: omarchy update -y, then Flatpak, then Gear Lever" 'line_before "^omarchy update -y$" "^flatpak update" && line_before "^flatpak update" "^gearlever-update"'
         check "omarchy distro-update: pacman is not run" '! logged "^pacman" && ! logged "^elev"'
         check "omarchy distro-update: Gear Lever only when it is installed" 'logged "^gearlever-update --if-installed$"'
         ;;
@@ -421,11 +421,11 @@ for shell in $(test_shells); do
         run "${shell}" update-arch-ask "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy flatpak"
         run "${shell}" update-arch-aur "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy flatpak"
         run "${shell}" update-arch-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy" FAIL_ON='^pacman'
-        run "${shell}" update-omarchy "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy"
-        run "${shell}" update-omarchy-ask "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy"
-        run "${shell}" update-omarchy-cli "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy-update"
-        run "${shell}" update-omarchy-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy" FAIL_ON='^omarchy-update'
-        run "${shell}" update-omarchy-full "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy"
+        run "${shell}" update-omarchy "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy
+        run "${shell}" update-omarchy-ask "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy
+        run "${shell}" update-omarchy-binary "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy"
+        run "${shell}" update-omarchy-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy FAIL_ON='^omarchy update'
+        run "${shell}" update-omarchy-full "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy
 
         run "${shell}" update-suse-leap "${SUSE_FILES}" WORKBENCH_DISTRO=suse WORKBENCH_DISTRO_ID=opensuse-leap
         run "${shell}" update-suse-tumbleweed "${SUSE_FILES}" WORKBENCH_DISTRO=suse WORKBENCH_DISTRO_ID=opensuse-tumbleweed

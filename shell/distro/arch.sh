@@ -12,12 +12,14 @@ _wb_declare_availability paru paru-update
 
 # _distro_omarchy_updater — prints Omarchy's update command, or nothing when
 # this isn't an Omarchy system. Omarchy's manual says a plain pacman -Syu can
-# skip the configuration migrations its own updater runs.
+# skip the configuration migrations its own updater runs. The omarchy CLI is
+# preferred; omarchy-update is the binary behind it, used when only that is on
+# PATH. With neither, the caller falls back to pacman.
 _distro_omarchy_updater() {
-    if command -v omarchy-update >/dev/null 2>&1; then
-        printf 'omarchy-update\n'
-    elif command -v omarchy >/dev/null 2>&1; then
+    if command -v omarchy >/dev/null 2>&1; then
         printf 'omarchy update\n'
+    elif command -v omarchy-update >/dev/null 2>&1; then
+        printf 'omarchy-update\n'
     fi
 }
 
