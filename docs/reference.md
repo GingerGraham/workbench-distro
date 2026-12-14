@@ -10,12 +10,12 @@ A command is defined only where it can work. `wb functions` lists the rest as wa
 
 | Function | What it does | Explained in |
 |---|---|---|
-| `distro-update [--no-flatpak] [--no-brew]` | Updates the system with its own package manager, then Flatpak, then Homebrew. On macOS, Homebrew. | [Updating your system](updates.md#distro-update) |
+| `distro-update [--no-flatpak] [--no-appimages] [--no-brew]` | Updates the system with its own package manager, then Flatpak, then Gear Lever AppImages, then Homebrew. On macOS, Homebrew. | [Updating your system](updates.md#distro-update) |
 | `dnf-update [--ask] [--clean]` | `dnf upgrade --refresh`, then `dnf autoremove`. Fedora and the rhel family. | [Updating your system](updates.md#dnf-update) |
 | `apt-update [--ask] [--full]` | `apt-get update`, `upgrade` or `full-upgrade`, `autoremove`, `autoclean`. The debian family. | [Updating your system](updates.md#apt-update) |
-| `pacman-update [--ask]` | `pacman -Syu`, then trims the package cache. On Omarchy, Omarchy's updater. | [Updating your system](updates.md#pacman-update-yay-update-paru-update) |
-| `yay-update [--ask]` | `yay -Syu`. On Omarchy, Omarchy's updater. | [Updating your system](updates.md#pacman-update-yay-update-paru-update) |
-| `paru-update [--ask]` | `paru -Syu`. On Omarchy, Omarchy's updater. | [Updating your system](updates.md#pacman-update-yay-update-paru-update) |
+| `pacman-update [--ask]` | `pacman -Syu`, then trims the package cache. On Omarchy, `omarchy update -y`. | [Updating your system](updates.md#pacman-update-yay-update-paru-update) |
+| `yay-update [--ask]` | `yay -Syu`. On Omarchy, `omarchy update -y`. | [Updating your system](updates.md#pacman-update-yay-update-paru-update) |
+| `paru-update [--ask]` | `paru -Syu`. On Omarchy, `omarchy update -y`. | [Updating your system](updates.md#pacman-update-yay-update-paru-update) |
 | `zypper-update [--ask] [--clean]` | `zypper refresh`, then `dup` or `update`. The suse family. | [Updating your system](updates.md#zypper-update) |
 | `brew-update [--greedy] [--cleanup]` | `brew update`, `brew upgrade`, optionally `brew cleanup`. Never as root. | [Homebrew](homebrew.md#brew-update) |
 | `distro-reboot-required` | Exit 0 when a reboot is recommended, 1 when not, 2 when it cannot tell. | [Updating your system](updates.md#distro-reboot-required) |

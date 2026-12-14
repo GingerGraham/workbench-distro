@@ -7,14 +7,16 @@
 # tool is a fake that logs what it was called with. Each scenario runs in a
 # clean bash, and in zsh when it is installed.
 #
-#   - distro-update picks the updater for the family, then Flatpak only when
-#     it is installed and not skipped, and says when a reboot is wanted;
+#   - distro-update picks the updater for the family, then Flatpak and Gear
+#     Lever AppImages only when they are installed and not skipped, and says
+#     when a reboot is wanted;
 #   - a failed upgrade stops the run: no autoremove, no Flatpak;
 #   - --ask drops the non-interactive flag; an unknown option exits 2;
 #   - rpm-ostree hosts are refused with the rpm-ostree command to use;
 #   - distro-upgrade dispatches per ID, says "rolling" or "not handled";
 #   - WSL is never reported as a container;
-#   - on Omarchy every Arch updater hands over to Omarchy's updater;
+#   - on Omarchy every Arch updater hands over to Omarchy's updater, with -y
+#     unless --ask, and distro-update then goes on to Flatpak and Gear Lever;
 #   - distro-reboot-required per family, on DNF 4 and DNF 5;
 #   - sourcing the module files prints nothing.
 set -uo pipefail
@@ -34,6 +36,7 @@ fake paru
 fake flatpak
 fake zypper 'case "$*" in needs-rebooting*) exit "${ZYPPER_NEEDS_REBOOTING_RC:-0}" ;; esac'
 fake omarchy-update
+fake omarchy
 fake systemd-detect-virt 'exit "${SDV_RC:-1}"'
 
 # os-release fixtures
@@ -160,14 +163,63 @@ case "${SCENARIO}" in
         pacman-update; r1=$?
         yay-update;    r2=$?
         paru-update;   r3=$?
-        check "omarchy: the Omarchy updater ran for each of the three" '[ "$(grep -c "^omarchy-update" "${LOG}")" = "3" ]'
+        check "omarchy: the omarchy CLI ran for each of the three, answering yes with -y" '[ "$(grep -c "^omarchy update -y$" "${LOG}")" = "3" ]'
+        check "omarchy: the CLI is preferred to the omarchy-update binary" '! logged "^omarchy-update"'
         check "omarchy: pacman, yay and paru were not run" '! logged "^pacman" && ! logged "^yay" && ! logged "^paru"'
-        check "omarchy: says it is handing over" 'out_has "handing over to .omarchy-update"'
+        check "omarchy: says it is handing over, with the flag" 'out_has "handing over to .omarchy update -y."'
         check "omarchy: returns the updater status" '[ ${r1} -eq 0 ] && [ ${r2} -eq 0 ] && [ ${r3} -eq 0 ]'
+        ;;
+    update-omarchy-ask)
+        pacman-update --ask; r1=$?
+        yay-update --ask;    r2=$?
+        paru-update --ask;   r3=$?
+        check "omarchy --ask: the omarchy CLI ran for each of the three" '[ "$(grep -c "^omarchy update$" "${LOG}")" = "3" ]'
+        check "omarchy --ask: no -y, so Omarchy asks itself" '! logged " -y"'
+        check "omarchy --ask: says it is handing over, without the flag" 'out_has "handing over to .omarchy update."'
+        ;;
+    update-omarchy-binary)
+        pacman-update; rc=$?
+        check "omarchy with only the omarchy-update binary: omarchy-update -y" 'logged "^omarchy-update -y$" && ! logged "^omarchy " && [ ${rc} -eq 0 ]'
+        : > "${LOG}"
+        pacman-update --ask
+        check "omarchy with only the omarchy-update binary, --ask: omarchy-update" 'logged "^omarchy-update$"'
         ;;
     update-omarchy-fails)
         pacman-update; rc=$?
         check "omarchy updater failing: its status is returned" '[ ${rc} -ne 0 ]'
+        ;;
+    update-omarchy-full)
+        gearlever-update() { echo "gearlever-update $*" >> "${LOG}"; }
+        distro-update; rc=$?
+        check "omarchy distro-update: succeeds" '[ ${rc} -eq 0 ]'
+        check "omarchy distro-update: omarchy update -y, then Flatpak, then Gear Lever" 'line_before "^omarchy update -y$" "^flatpak update" && line_before "^flatpak update" "^gearlever-update"'
+        check "omarchy distro-update: pacman is not run" '! logged "^pacman" && ! logged "^elev"'
+        check "omarchy distro-update: Gear Lever only when it is installed" 'logged "^gearlever-update --if-installed$"'
+        ;;
+    update-gearlever)
+        gearlever-update() { echo "gearlever-update $*" >> "${LOG}"; }
+        distro-update; rc=$?
+        check "gearlever: succeeds" '[ ${rc} -eq 0 ]'
+        check "gearlever: runs after Flatpak" 'line_before "^flatpak update" "^gearlever-update"'
+        check "gearlever: runs before the reboot advice, quietly when not installed" 'logged "^gearlever-update --if-installed$"'
+        : > "${LOG}"
+        distro-update --no-appimages >/dev/null
+        check "--no-appimages: gearlever-update not called" '! logged "^gearlever-update"'
+        check "--no-appimages: flatpak still ran" 'logged "^flatpak update"'
+        : > "${LOG}"
+        distro-update --no-flatpak >/dev/null
+        check "--no-flatpak: Gear Lever still updated" 'logged "^gearlever-update" && ! logged "^flatpak"'
+        ;;
+    update-gearlever-missing)
+        distro-update; rc=$?
+        check "no gearlever-update (workbench-desktop not installed): succeeds" '[ ${rc} -eq 0 ]'
+        check "no gearlever-update: says nothing about it" '! out_has "gearlever"'
+        ;;
+    update-gearlever-fails)
+        gearlever-update() { echo "gearlever-update $*" >> "${LOG}"; return 1; }
+        distro-update; rc=$?
+        check "gearlever-update failing: packages were updated, so still succeeds" '[ ${rc} -eq 0 ]'
+        check "gearlever-update failing: warns" 'out_has "WARN: distro-update: gearlever-update reported a problem"'
         ;;
     update-suse-leap)
         zypper-update; rc=$?
@@ -202,12 +254,12 @@ case "${SCENARIO}" in
         ;;
     upgrade-rolling)
         okrc=0
-        for id in arch manjaro endeavouros garuda opensuse-tumbleweed opensuse-slowroll; do
+        for id in arch manjaro endeavouros garuda omarchy opensuse-tumbleweed opensuse-slowroll; do
             : > "${OUT}"
             WORKBENCH_DISTRO_ID="${id}" distro-upgrade || okrc=1
             out_has "rolling release" || okrc=1
         done
-        check "rolling: each of six rolling IDs says so and returns 0" '[ ${okrc} -eq 0 ]'
+        check "rolling: each of seven rolling IDs says so and returns 0" '[ ${okrc} -eq 0 ]'
         check "rolling: nothing ran" 'ran_nothing'
         ;;
     upgrade-not-handled)
@@ -347,6 +399,9 @@ for shell in $(test_shells); do
     {
         run "${shell}" update-rhel "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE} NR_RC=0
         run "${shell}" update-no-flatpak-flag "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE}
+        run "${shell}" update-gearlever "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE}
+        run "${shell}" update-gearlever-missing "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE}
+        run "${shell}" update-gearlever-fails "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE}
         run "${shell}" update-no-flatpak-installed "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE} WITHOUT=flatpak
         run "${shell}" update-upgrade-fails "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE} FAIL_ON='^dnf upgrade'
         run "${shell}" update-flatpak-fails "${RHEL_FILES}" ${FEDORA} ${NO_OSTREE} FAIL_ON='^flatpak'
@@ -361,13 +416,16 @@ for shell in $(test_shells); do
         run "${shell}" update-debian-ask "${DEBIAN_FILES}" ${DEBIAN}
         run "${shell}" update-debian-fails "${DEBIAN_FILES}" ${DEBIAN} FAIL_ON='^apt-get upgrade'
 
-        run "${shell}" update-arch "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update flatpak"
-        run "${shell}" update-arch-no-paccache "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update flatpak paccache"
-        run "${shell}" update-arch-ask "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update flatpak"
-        run "${shell}" update-arch-aur "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update flatpak"
-        run "${shell}" update-arch-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update" FAIL_ON='^pacman'
-        run "${shell}" update-omarchy "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch
-        run "${shell}" update-omarchy-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch FAIL_ON='^omarchy-update'
+        run "${shell}" update-arch "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy flatpak"
+        run "${shell}" update-arch-no-paccache "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy flatpak paccache"
+        run "${shell}" update-arch-ask "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy flatpak"
+        run "${shell}" update-arch-aur "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy flatpak"
+        run "${shell}" update-arch-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=arch WITHOUT="omarchy-update omarchy" FAIL_ON='^pacman'
+        run "${shell}" update-omarchy "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy
+        run "${shell}" update-omarchy-ask "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy
+        run "${shell}" update-omarchy-binary "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy WITHOUT="omarchy"
+        run "${shell}" update-omarchy-fails "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy FAIL_ON='^omarchy update'
+        run "${shell}" update-omarchy-full "${ARCH_FILES}" WORKBENCH_DISTRO=arch WORKBENCH_DISTRO_ID=omarchy
 
         run "${shell}" update-suse-leap "${SUSE_FILES}" WORKBENCH_DISTRO=suse WORKBENCH_DISTRO_ID=opensuse-leap
         run "${shell}" update-suse-tumbleweed "${SUSE_FILES}" WORKBENCH_DISTRO=suse WORKBENCH_DISTRO_ID=opensuse-tumbleweed

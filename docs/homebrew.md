@@ -72,7 +72,7 @@ brew-update --greedy --cleanup
 
 ### With `distro-update`
 
-On Linux, `distro-update` runs `brew-update` last, after Flatpak. A Homebrew failure warns and the exit status stays 0, as Flatpak's does, because the system packages did update. `--no-brew` skips it.
+On Linux, `distro-update` runs `brew-update` last, after Flatpak and Gear Lever AppImages. A Homebrew failure warns and the exit status stays 0, as Flatpak's does, because the system packages did update. `--no-brew` skips it.
 
 On macOS, Homebrew is the whole job, so a failure is the exit status, and `distro-update` says where macOS itself updates (System Settings, General, Software Update, or `softwareupdate --list`). See [Updating your system](updates.md).
 
@@ -125,7 +125,7 @@ brew-auto-updates [status|off]
 - **Logged out (Linux).** A systemd user timer runs while you are logged in. A run missed while you were logged out happens at your next login. To run when logged out too, run `loginctl enable-linger $USER` yourself. It is a system-wide setting, so workbench does not change it.
 - **Casks that need a password.** The scheduled run never gains privileges (the unit has `NoNewPrivileges=yes`), so a cask whose upgrade needs an administrator password fails and is reported in the journal (`journalctl --user -u workbench-brew-update.service`) or, on macOS, in `~/Library/Logs/workbench-brew-update.log`. `brew-update` upgrades it when you run it.
 - **Changing the time.** On Linux, run `systemctl --user edit workbench-brew-update.timer` and add an `OnCalendar=` line, with an empty `OnCalendar=` first to clear the daily one. That drop-in survives a rerun of the installer. On macOS the time is not a setting. Editing the plist works until the next `wb tools install brew-auto-updates` or `wb tools upgrade brew-auto-updates`, which writes the file again from what it recorded.
-- **With `distro-update`.** Both can run. `distro-update` updates your system packages, Flatpak and Homebrew when you run it. The timer only does Homebrew.
+- **With `distro-update`.** Both can run. `distro-update` updates your system packages, Flatpak, Gear Lever AppImages and Homebrew when you run it. The timer only does Homebrew.
 
 ## What this module does not do
 

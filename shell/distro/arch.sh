@@ -12,25 +12,39 @@ _wb_declare_availability paru paru-update
 
 # _distro_omarchy_updater — prints Omarchy's update command, or nothing when
 # this isn't an Omarchy system. Omarchy's manual says a plain pacman -Syu can
-# skip the configuration migrations its own updater runs.
+# skip the configuration migrations its own updater runs. The omarchy CLI is
+# preferred; omarchy-update is the binary behind it, used when only that is on
+# PATH. With neither, the caller falls back to pacman.
 _distro_omarchy_updater() {
-    if command -v omarchy-update >/dev/null 2>&1; then
-        printf 'omarchy-update\n'
-    elif command -v omarchy >/dev/null 2>&1; then
+    if command -v omarchy >/dev/null 2>&1; then
         printf 'omarchy update\n'
+    elif command -v omarchy-update >/dev/null 2>&1; then
+        printf 'omarchy-update\n'
     fi
 }
 
 # _distro_defer_to_omarchy <calling command> — 0 when it handed over (and
 # set _DISTRO_OMARCHY_RC), 1 when this isn't Omarchy.
+# Omarchy's updater asks for confirmation before it starts, unless it is given
+# -y. Like the other Arch updaters, it gets -y unless --ask was passed:
+# _arch_parse_ask has already set _ARCH_NOCONFIRM by then, and it is empty for
+# --ask. Omarchy's updater also updates its own mise-managed tools, so nothing
+# here runs mise.
 _distro_defer_to_omarchy() {
-    local updater
+    local updater assume_yes="false" shown
     updater="$(_distro_omarchy_updater)"
     [[ -n "${updater}" ]] || return 1
-    log_info "$1: this is Omarchy, so handing over to '${updater}', which also runs Omarchy's configuration migrations."
-    case "${updater}" in
-        "omarchy update") omarchy update ;;
-        *)                "${updater}" ;;
+    shown="${updater}"
+    if [[ -n "${_ARCH_NOCONFIRM}" ]]; then
+        assume_yes="true"
+        shown="${updater} -y"
+    fi
+    log_info "$1: this is Omarchy, so handing over to '${shown}', which also runs Omarchy's configuration migrations and updates its mise-managed tools."
+    case "${updater}:${assume_yes}" in
+        "omarchy update:true")  omarchy update -y ;;
+        "omarchy update:false") omarchy update ;;
+        "omarchy-update:true")  omarchy-update -y ;;
+        *)                      omarchy-update ;;
     esac
     _DISTRO_OMARCHY_RC=$?
     return 0

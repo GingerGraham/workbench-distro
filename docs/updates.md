@@ -4,9 +4,9 @@ This page covers `distro-update`, the update command for each distribution famil
 
 ## The problem
 
-You use more than one distribution, or you move between them. A Fedora laptop updates with `dnf`, a Debian server with `apt-get`, an Arch desktop with `pacman`, and a Mac with Homebrew. Each needs a different command, different follow-up steps, and a different way of asking whether you now have to reboot. You also have Flatpak apps and perhaps Homebrew on the same machine, and they update separately.
+You use more than one distribution, or you move between them. A Fedora laptop updates with `dnf`, a Debian server with `apt-get`, an Arch desktop with `pacman`, and a Mac with Homebrew. Each needs a different command, different follow-up steps, and a different way of asking whether you now have to reboot. You also have Flatpak apps, AppImages and perhaps Homebrew on the same machine, and they update separately.
 
-`distro-update` is one command that runs the right updater for this machine, then Flatpak, then Homebrew, and tells you if a reboot is due.
+`distro-update` is one command that runs the right updater for this machine, then Flatpak, then Gear Lever AppImages, then Homebrew, and tells you if a reboot is due.
 
 ## How it works
 
@@ -19,11 +19,12 @@ Workbench sorts each Linux distribution into a **family**, and each family has i
 | arch | Arch, Manjaro, EndeavourOS, Garuda, Omarchy | `pacman-update` |
 | suse | openSUSE Leap, Tumbleweed and Slowroll, SLES | `zypper-update` |
 
-`distro-update` picks the updater for your family and runs it. If the updater fails, it stops with that exit status, and does not run Flatpak or Homebrew. Then, in order:
+`distro-update` picks the updater for your family and runs it. If the updater fails, it stops with that exit status, and does not run Flatpak, Gear Lever or Homebrew. Then, in order:
 
 1. `flatpak update -y --noninteractive`, if Flatpak is installed. A failure here warns, and the exit status stays 0, because the system packages did update.
-2. [Homebrew](homebrew.md), if it is installed. A failure here also warns and leaves the exit status at 0.
-3. If a reboot is recommended, a warning saying so. When none is due, it prints nothing.
+2. `gearlever-update`, when [workbench-desktop](https://github.com/GingerGraham/workbench-desktop) is installed and Gear Lever is installed. It updates every AppImage Gear Lever manages that has an update waiting, including ones you integrated yourself. A failure, or an app that is running and was skipped, warns and leaves the exit status at 0. See [AppImages through Gear Lever](https://github.com/GingerGraham/workbench-desktop/blob/main/docs/appimages.md#updating). Without Gear Lever it prints nothing.
+3. [Homebrew](homebrew.md), if it is installed. A failure here also warns and leaves the exit status at 0.
+4. If a reboot is recommended, a warning saying so. When none is due, it prints nothing.
 
 The updaters run as you and ask `sudo` for root at each step. Where `sudo` is not available to you they use `run0`, and warn you that `run0` does not remember your password, so it may ask at every step. When you are already root they add nothing.
 
@@ -34,16 +35,17 @@ The routine updaters run without asking you anything. `--ask` turns that off, so
 ### `distro-update`
 
 ```text
-distro-update [--no-flatpak] [--no-brew]
+distro-update [--no-flatpak] [--no-appimages] [--no-brew]
 ```
 
 ```sh
-distro-update                 # the system, then Flatpak, then Homebrew
+distro-update                 # the system, Flatpak, Gear Lever AppImages, then Homebrew
 distro-update --no-flatpak
+distro-update --no-appimages  # leave Gear Lever AppImages out
 distro-update --no-brew       # leave Homebrew out
 ```
 
-On macOS it updates Homebrew and nothing else, because macOS updates itself elsewhere. It then prints where: System Settings, General, Software Update, or `softwareupdate --list`. `--no-flatpak` has no effect on macOS. With `--no-brew` there is nothing to do, and it says so. Without Homebrew, it stops and tells you to run `wb tools install brew`.
+On macOS it updates Homebrew and nothing else, because macOS updates itself elsewhere. It then prints where: System Settings, General, Software Update, or `softwareupdate --list`. `--no-flatpak` and `--no-appimages` have no effect on macOS. With `--no-brew` there is nothing to do, and it says so. Without Homebrew, it stops and tells you to run `wb tools install brew`.
 
 On a Linux family with no updater, or when the updater command is missing, it stops with `no updater for this system`.
 
@@ -81,7 +83,9 @@ The arch family.
 
 `yay-update` and `paru-update` do not check `WORKBENCH_ALLOW_AUR`. That setting only governs whether workbench's own installers may add AUR packages. See [Password managers](https://github.com/GingerGraham/workbench-security/blob/main/docs/password-managers.md#aur-packages-on-arch) in workbench-security.
 
-**Omarchy.** A plain `pacman -Syu` can skip the configuration migrations that Omarchy runs. On an Omarchy host, all three commands say they are handing over, and run Omarchy's own updater instead.
+**Omarchy.** A plain `pacman -Syu` can skip the configuration migrations that Omarchy runs. On an Omarchy host, all three commands say they are handing over, and run Omarchy's own updater instead: `omarchy update -y`. If only the `omarchy-update` command it is built on is installed, they run `omarchy-update -y`. On an Arch system with neither command, they run `pacman`, `yay` or `paru` as usual. With `--ask` the `-y` is left off, and Omarchy asks for its own confirmation. Omarchy's updater covers its system packages, AUR packages, firmware, and its mise-managed tools, so workbench does not run `mise` separately.
+
+`distro-update` then carries on as on any other family: Flatpak, Gear Lever AppImages, Homebrew, and the reboot advice. Omarchy's updater may itself ask to restart services or reboot when it finishes. That is Omarchy's own prompt, and it comes before the Flatpak and Gear Lever steps.
 
 ### `zypper-update`
 
@@ -156,4 +160,4 @@ dnf: 5
 - [Automatic updates](auto-updates.md): letting the machine update itself.
 - [Homebrew](homebrew.md): `brew-update`, and what `distro-update` does with Homebrew.
 - [Reference](reference.md): every command and setting in this module.
-- [workbench-desktop](https://github.com/GingerGraham/workbench-desktop): installs Flatpak, which `distro-update` updates.
+- [workbench-desktop](https://github.com/GingerGraham/workbench-desktop): installs Flatpak and Gear Lever, which `distro-update` updates.
