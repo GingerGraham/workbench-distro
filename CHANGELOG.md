@@ -4,6 +4,12 @@ All notable changes to `workbench-distro` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`debian-release-upgrade` could wrongly say the release isn't stable.** The
+  check that the new release's `Suite:` is `stable` could occasionally fail on a
+  line that was there, so the upgrade was refused when it should have gone ahead.
+
 ## [0.5.0] - 2026-12-14
 
 ### Added
