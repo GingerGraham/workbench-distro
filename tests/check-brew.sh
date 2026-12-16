@@ -318,7 +318,7 @@ case "${SCENARIO}" in
 
     # ── Constants ───────────────────────────────────────────────────────────
     team-id)
-        check "_BREW_PKG_TEAM_ID is ten capitals and digits" 'printf "%s" "${_BREW_PKG_TEAM_ID}" | grep -Eq "^[A-Z0-9]{10}$"'
+        check "_BREW_PKG_TEAM_ID is ten capitals and digits" 'grep -Eq "^[A-Z0-9]{10}$" <<< "${_BREW_PKG_TEAM_ID}"'
         check "_BREW_PKG_TEAM_ID is the confirmed 27 Nov 2026 value" '[ "${_BREW_PKG_TEAM_ID}" = "927JGANW46" ]'
         ;;
 

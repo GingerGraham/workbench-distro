@@ -564,7 +564,7 @@ debian-release-upgrade() {
         log_error "debian-release-upgrade: couldn't fetch ${archive_uri}/dists/${target_name}/Release, so can't tell whether ${target_name} is released."
         return 1
     }
-    if ! printf '%s\n' "${release_text}" | grep -q '^Suite: stable[[:space:]]*$'; then
+    if ! grep -q '^Suite: stable[[:space:]]*$' <<< "${release_text}"; then
         log_error "debian-release-upgrade: ${target_name} isn't the stable release yet (its Suite isn't 'stable'). Try again on release day."
         return 1
     fi

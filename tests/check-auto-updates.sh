@@ -135,7 +135,7 @@ enables()  { count '^systemctl enable'; }
 reloads()  { count '^systemctl daemon-reload'; }
 # no_changes — nothing that installs, enables or disables was called.
 no_changes() { ! grep -Eq '^(install|dnf|apt-get|zypper|systemctl) ' "${LOG}"; }
-has() { printf '%s\n' "${out}" | grep -qF -- "$1"; }
+has() { grep -qF -- "$1" <<< "${out}"; }
 Q="'"
 EOF
 
