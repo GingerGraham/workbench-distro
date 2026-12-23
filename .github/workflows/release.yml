@@ -82,7 +82,7 @@ jobs:
     # core's latest release (see ci.yml).
     permissions:
       contents: read
-    uses: GingerGraham/workbench-core/.github/workflows/module-ci.yml@v2.40.2
+    uses: GingerGraham/workbench-core/.github/workflows/module-ci.yml@v2.48.0
     with:
       module_name: distro
       platforms: linux
@@ -95,7 +95,7 @@ jobs:
     # never GITHUB_TOKEN.
     permissions:
       contents: read
-    uses: GingerGraham/workbench-core/.github/workflows/module-release.yml@v2.40.2
+    uses: GingerGraham/workbench-core/.github/workflows/module-release.yml@v2.48.0
     with:
       bump_type: ${{ github.event.inputs.bump_type || '' }}
       reason: ${{ github.event.inputs.reason || '' }}
